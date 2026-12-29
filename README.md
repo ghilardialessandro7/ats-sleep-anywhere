@@ -12,8 +12,7 @@ is the game's screen, opened through the game's own code path.
 stop the truck  ->  engine off  ->  lights off  ->  a hint appears  ->  F8  ->  sleep
 ```
 
-<!-- TODO: drop a 15-second GIF here. Nothing sells this plugin like watching
-     the native hint appear and the real RESTING screen open in the middle of nowhere. -->
+https://github.com/user-attachments/assets/20313adc-1b96-4541-89f8-11c2395df548
 
 ---
 
