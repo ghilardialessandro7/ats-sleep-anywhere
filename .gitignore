@@ -1,0 +1,17 @@
+# build artifacts
+SleepAnywhere.dll
+SleepAnywhere.pdb
+*.lib
+.zig-cache/
+zig-cache/
+release/*.zip
+
+# toolchain (download zig 0.14.0 separately, see README)
+zig-windows-x86_64-0.14.0/
+
+# third-party reference material (not ours - see README credits)
+reference/
+
+# reversing tool binaries (sources are kept, .exe/Iced can be rebuilt/refetched)
+tools/*.exe
+tools/Iced.dll
