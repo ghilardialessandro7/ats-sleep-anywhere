@@ -1,11 +1,11 @@
-﻿# SleepAnywhere
+# SleepAnywhere
 
-**Rest anywhere in American Truck Simulator â€” through the game's own native resting screen.**
+**Rest anywhere in American Truck Simulator — through the game's own native resting screen.**
 
 Free and open source, forever. No overlays, no hooks, no memory patching, no imitation UI:
 this plugin calls the same code the game itself runs when you park in a rest area.
-When you press the hotkey, what opens *is* the real RESTING screen â€” the hours slider,
-the mandatory-break display, the fatigue simulation, the job timers â€” because it literally
+When you press the hotkey, what opens *is* the real RESTING screen — the hours slider,
+the mandatory-break display, the fatigue simulation, the job timers — because it literally
 is the game's screen, opened through the game's own code path.
 
 ```
@@ -21,7 +21,7 @@ stop the truck  ->  engine off  ->  lights off  ->  a hint appears  ->  F8  ->  
 
 Real truckers don't plan their lives around designated parking bays. They pull over,
 kill the engine, switch off the lights, and sleep in the cab. American Truck Simulator
-already simulates all of this â€” fatigue, mandatory breaks, sleeping in your own berth â€”
+already simulates all of this — fatigue, mandatory breaks, sleeping in your own berth —
 but only lets you use it where a rest-area trigger happens to exist.
 
 SleepAnywhere removes the trigger, not the simulation. Everything else stays exactly
@@ -29,27 +29,27 @@ as SCS designed it.
 
 ## Features
 
-- **The native RESTING screen, anywhere.** Not a clone, not a lookalike â€” the actual
+- **The native RESTING screen, anywhere.** Not a clone, not a lookalike — the actual
   `/ui/time_skip.sii` window, built by the game's own UI loader and pushed onto the
   game's own window stack, through the same code path a rest-area trigger uses.
 - **Rest-ready hint.** The moment your cab becomes a valid bedroom, a native gameplay
-  hint appears at the top center of the screen â€” the same guidance system the game uses for its
+  hint appears at the top center of the screen — the same guidance system the game uses for its
   own tutorials. No mods-menu clutter, no custom rendering.
 - **Honest feedback.** Press the hotkey too early and the hint tells you exactly what's
   missing: `You cannot rest yet - turn off the engine, turn off the lights`. Never a
   modal dialog, never anything that blocks your view of the road.
-- **Realistic conditions, configurable.** Truck stopped, engine off, lights off â€”
+- **Realistic conditions, configurable.** Truck stopped, engine off, lights off —
   all required by default, all individually toggleable.
 - **Multiplayer protection that actually protects.** The plugin reads the session type
   and flatly refuses to rest in Convoy. If it cannot *verify* the session type at all,
-  it refuses too â€” the safe default, always.
+  it refuses too — the safe default, always.
 - **Survives game updates.** No hardcoded offsets: every native address is found at load
   time by pattern-scanning the game's code section. Small patches usually change nothing;
-  bigger ones might invalidate one pattern â€” and then *only that feature* switches off,
+  bigger ones might invalidate one pattern — and then *only that feature* switches off,
   cleanly, while everything else keeps working. Details below.
 - **Fails safe, never fails hard.** The plugin never writes to game memory, never hooks,
   never patches. It only ever *calls* code that already exists, exactly the way the game
-  itself calls it. If anything is missing, you get a log line â€” not a crash.
+  itself calls it. If anything is missing, you get a log line — not a crash.
 - **Tiny and transparent.** One C++ file, a few hundred lines you can read in one sitting,
   zero dependencies beyond the official telemetry SDK. In a scene full of closed binaries,
   this one you can audit yourself before you drop it into your game.
@@ -68,7 +68,7 @@ as SCS designed it.
    ```
 
    Every `1` is a native feature the plugin successfully located inside your game build.
-4. In game: pull over, engine off, lights off â€” watch for the hint â€” press **F8**.
+4. In game: pull over, engine off, lights off — watch for the hint — press **F8**.
 
 ## Configuration
 
@@ -101,10 +101,10 @@ with its own hours slider, its own rules, its own consequences — or nothing ha
 Because the plugin scans for instruction *patterns* rather than fixed offsets, it will
 keep working through most minor game updates untouched. If SCS ever changes the relevant
 functions themselves, the scan results line in the log tells you exactly which feature
-stepped aside â€” and the rest of the plugin keeps doing its job.
+stepped aside — and the rest of the plugin keeps doing its job.
 
 **ETS2:** not supported yet, but the technique is identical and the research groundwork
-exists (see credits). Porting is a matter of re-finding the patterns â€” the tooling is
+exists (see credits). Porting is a matter of re-finding the patterns — the tooling is
 right here in the repo.
 
 ## Building from source
@@ -131,14 +131,14 @@ zig c++ -shared -O2 -o SleepAnywhere.dll main.cpp
 
 The official SCS telemetry SDK headers are in `include/`. That's the whole build.
 
-## How it works â€” the technical story
+## How it works — the technical story
 
 Most gameplay plugins stop at the telemetry SDK, because the SDK only lets you *read*
 the game. SleepAnywhere goes one careful step further: it locates and *calls* three
 pieces of the game's own code.
 
 **Nothing is hardcoded.** At load time the plugin parses the PE headers of `amtrucks.exe`,
-finds the `.text` section, and scans it for instruction patterns â€” long byte sequences
+finds the `.text` section, and scans it for instruction patterns — long byte sequences
 with wildcards over the operands that shift between builds. Five independent patterns:
 
 | pattern finds | what it unlocks |
@@ -146,15 +146,15 @@ with wildcards over the operands that shift between builds. Five independent pat
 | `open_screen` prologue + UI dispatch | the native resting screen |
 | hint-display prologue | top-center native gameplay hints |
 | one site referencing the hint params object | the empty-params object needed to post hints |
-| the `game -> +0x31b0 -> +0x30` chain | the UI manager chain â€” and the match *validates the offsets themselves*, because they are literally inside the pattern bytes |
-| a tiny session-type helper | the multiplayer check â€” and it too validates the `+0xb` type byte by construction |
+| the `game -> +0x31b0 -> +0x30` chain | the UI manager chain — and the match *validates the offsets themselves*, because they are literally inside the pattern bytes |
+| a tiny session-type helper | the multiplayer check — and it too validates the `+0xb` type byte by construction |
 
 RIP-relative operands are extracted straight from the matched instructions, so the data
 addresses (game singleton, economy object, session object) are computed exactly the way
-the game computes them â€” no pointers are ever guessed.
+the game computes them — no pointers are ever guessed.
 
 **Why this design survives updates:** recompiling the game shuffles addresses but rarely
-rewrites these small, stable functions. A pattern match proves â€” byte by byte â€” that the
+rewrites these small, stable functions. A pattern match proves — byte by byte — that the
 code being called is still the code we think it is, including the structure offsets baked
 into the instructions. When a pattern stops matching, the feature behind it bows out and
 the log says so, in plain words. This is the difference between a plugin that dies every
@@ -162,12 +162,12 @@ patch Tuesday and one that degrades like a gentleman.
 
 **What it never does:** write to game memory, detour functions, patch bytes, inject
 rendering, touch the network, or interfere with jobs/economy state beyond asking the
-game to simulate rest â€” which the game then does, with its own rules, its own fatigue
+game to simulate rest — which the game then does, with its own rules, its own fatigue
 model, and its own consequences.
 
 The `tools/` folder contains the reversing utilities used for this research (an Iced-based
 disassembler wrapper, cross-reference scanners, pattern uniqueness checkers). They exist
-so that *anyone* can port the plugin to a future game version â€” including you, especially
+so that *anyone* can port the plugin to a future game version — including you, especially
 if the original author is busy drinking coffee somewhere.
 
 ## FAQ
@@ -175,10 +175,10 @@ if the original author is busy drinking coffee somewhere.
 **Is this cheating?**
 It changes *where* you can rest, not *what* resting does. Fatigue, mandatory break rules,
 job timers and everything else are still simulated by the game itself. Whether that fits
-your personal realism standard is your call â€” that's why every condition is configurable.
+your personal realism standard is your call — that's why every condition is configurable.
 
 **Will it get me banned in Convoy multiplayer?**
-The plugin refuses to operate in multiplayer sessions at all â€” and when it can't verify
+The plugin refuses to operate in multiplayer sessions at all — and when it can't verify
 the session type, it refuses too. You physically cannot trigger it there.
 
 **Does it write to my game files or savegame?**
@@ -186,7 +186,7 @@ No. It changes nothing on disk. Rest is simulated by the game exactly as if you 
 a rest area.
 
 **A game update came out. What now?**
-Most small updates won't affect it at all â€” that's the point of the pattern scanning.
+Most small updates won't affect it at all — that's the point of the pattern scanning.
 If something did break, check `game.log.txt`: the scan line tells you which feature is
 missing. Updates to the plugin will be posted on the Releases page.
 
@@ -197,12 +197,12 @@ if you want one: you now owe the world one act of kindness. Any language is fine
 
 ## Credits
 
-- [tmshchk/ets2-park-rest-anywhere](https://github.com/tmshchk/ets2-park-rest-anywhere) â€”
+- [tmshchk/ets2-park-rest-anywhere](https://github.com/tmshchk/ets2-park-rest-anywhere) —
   prior open-source research on the native `time_skip` / economy / session internals on ETS2,
   which confirmed the approach and part of the ATS research.
-- [SCS Software telemetry SDK](https://modding.scssoft.com/wiki/Documentation/Engine/Telemetry) â€”
+- [SCS Software telemetry SDK](https://modding.scssoft.com/wiki/Documentation/Engine/Telemetry) —
   the official plugin interface this mod is built on.
-- [Iced](https://github.com/icedland/iced) â€” the disassembler library behind the reversing tools.
+- [Iced](https://github.com/icedland/iced) — the disassembler library behind the reversing tools.
 - Everyone who documents game internals in the open so the next person doesn't start from zero.
 
 ## Disclaimer
@@ -213,4 +213,4 @@ files and is used entirely at your own discretion.
 
 ## License
 
-MIT â€” use it, learn from it, port it, ship it. Credit appreciated, never required.
+MIT — use it, learn from it, port it, ship it. Credit appreciated, never required.
