@@ -200,7 +200,7 @@ if you want one: you now owe the world one act of kindness. Any language is fine
 - [tmshchk/ets2-park-rest-anywhere](https://github.com/tmshchk/ets2-park-rest-anywhere) —
   prior open-source research on the native `time_skip` / economy / session internals on ETS2,
   which confirmed the approach and part of the ATS research.
-- [SCS Software telemetry SDK](https://modding.scssoft.com/wiki/Documentation/Engine/Telemetry) —
+- [SCS Software telemetry SDK](https://modding.scssoft.com/wiki/Documentation/Engine/SDK/Telemetry) —
   the official plugin interface this mod is built on.
 - [Iced](https://github.com/icedland/iced) — the disassembler library behind the reversing tools.
 - Everyone who documents game internals in the open so the next person doesn't start from zero.
